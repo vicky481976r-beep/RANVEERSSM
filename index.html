@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ExaminerDesk — Manual Evaluation</title>
+<style>
+:root{--navy:#172554;--blue:#2563eb;--bg:#f4f6fb;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--white:#fff;--green:#15803d}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;font-weight:650}
+.primary{background:var(--blue);color:#fff}.secondary{background:#eaf0ff;color:#1d4ed8}.danger{background:#fee2e2;color:#991b1b}.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+input,select,textarea{border:1px solid var(--line);border-radius:9px;padding:10px;background:#fff;width:100%;color:var(--ink)}label{display:block;font-weight:650;margin:0 0 6px}.muted{color:var(--muted)}.small{font-size:12px}
+header{height:66px;background:var(--navy);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:5}
+.brand{font-size:20px;font-weight:800;letter-spacing:-.4px}.brand span{color:#93c5fd}.headright{display:flex;align-items:center;gap:12px}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 66px)}aside{background:#fff;border-right:1px solid var(--line);padding:20px 14px}.navbtn{display:flex;width:100%;text-align:left;background:transparent;color:#475569;margin:4px 0;padding:12px}.navbtn.active{background:#eff6ff;color:#1d4ed8}.navbtn b{margin-right:10px}
+main{padding:26px;max-width:1600px;width:100%;margin:auto}.pagehead{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}.pagehead h1{font-size:25px;margin:0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 2px 8px #0f172a08}.stat{font-size:28px;font-weight:800;margin-top:7px}.row{display:flex;gap:12px;align-items:center}.between{justify-content:space-between}.stack{display:grid;gap:14px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.table{width:100%;border-collapse:collapse}.table th,.table td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left}.table th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.pill{display:inline-block;padding:4px 9px;border-radius:99px;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:700}.empty{text-align:center;padding:38px;color:var(--muted)}.hidden{display:none!important}
+.modalback{position:fixed;inset:0;background:#0f172a88;display:grid;place-items:center;padding:20px;z-index:10}.modal{background:white;border-radius:16px;padding:22px;width:min(620px,100%);max-height:90vh;overflow:auto}.modal h2{margin:0 0 18px}.actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+.eval{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:16px}.viewer{background:#e9edf5;border-radius:12px;min-height:70vh;padding:12px}.viewer iframe{width:100%;height:calc(70vh - 24px);border:0;background:white;border-radius:8px}.viewer .no-pdf{display:grid;place-items:center;height:60vh;text-align:center}.markrow{display:grid;grid-template-columns:1fr 95px;gap:10px;align-items:end}.qitem{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}.qitem.active{border-color:#60a5fa;background:#f8fbff}.qitem button{padding:6px 9px}.score{font-size:25px;font-weight:800}.toast{position:fixed;bottom:20px;right:20px;background:#0f172a;color:white;padding:12px 16px;border-radius:10px;z-index:20;box-shadow:0 6px 20px #0003}
+@media(max-width:900px){.app{grid-template-columns:1fr}aside{display:flex;overflow:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.navbtn{white-space:nowrap;width:auto}.grid{grid-template-columns:1fr 1fr}.eval{grid-template-columns:1fr}.viewer{min-height:50vh}.viewer iframe{height:50vh}}
+@media(max-width:560px){main{padding:16px}.grid,.formgrid{grid-template-columns:1fr}.headright .muted{display:none}.pagehead{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="brand">Examiner<span>Desk</span></div><div class="headright"><span class="muted small">Manual evaluation workspace</span><select id="examinerSelect" style="width:auto;min-width:150px;color:#172033" aria-label="Current examiner"></select><button class="secondary" id="addExaminerBtn">+ Examiner</button></div></header>
+<div class="app">
+<aside>
+<button class="navbtn active" data-page="dashboard"><b>▦</b> Dashboard</button>
+<button class="navbtn" data-page="exams"><b>▤</b> Examinations</button>
+<button class="navbtn" data-page="students"><b>♙</b> Students & Copies</button>
+<button class="navbtn" data-page="reports"><b>▥</b> Results</button>
+</aside>
+<main>
+<section id="dashboardPage">
+<div class="pagehead"><div><h1>Dashboard</h1><div class="muted">Your evaluation activity at a glance.</div></div><button class="primary" id="newExamBtn">+ Create examination</button></div>
+<div class="grid">
+<div class="card"><div class="muted">Examinations</div><div class="stat" id="statExams">0</div></div>
+<div class="card"><div class="muted">Student copies</div><div class="stat" id="statCopies">0</div></div>
+<div class="card"><div class="muted">Completed evaluations</div><div class="stat" id="statDone">0</div></div>
+</div>
+<div class="card" style="margin-top:18px"><div class="row between"><h3>Recent examinations</h3><button class="secondary" data-goto="exams">View all</button></div><div id="recentExams"></div></div>
+<div class="card" style="margin-top:18px"><h3>Quick start</h3><p class="muted">Create an examination, add questions and student copies, then open a copy to award marks manually.</p><button class="primary" id="quickExam">Create your first examination</button></div>
+</section>
+<section id="examsPage" class="hidden">
+<div class="pagehead"><div><h1>Examinations</h1><div class="muted">Manage papers, subjects and marking totals.</div></div><button class="primary" id="newExamBtn2">+ Create examination</button></div>
+<div class="card" id="examList"></div>
+</section>
+<section id="studentsPage" class="hidden">
+<div class="pagehead"><div><h1>Students & Copies</h1><div class="muted">Upload scanned answer books in PDF format.</div></div><button class="primary" id="newCopyBtn">+ Add student copy</button></div>
+<div class="card" id="copyList"></div>
+</section>
+<section id="reportsPage" class="hidden">
+<div class="pagehead"><div><h1>Results</h1><div class="muted">Question-wise marks and evaluation status.</div></div><button class="secondary" id="exportCsv">Export CSV</button></div>
+<div class="card" id="reportList"></div>
+</section>
+<section id="evaluationPage" class="hidden">
+<div class="pagehead"><div><div class="muted" id="evalSub"></div><h1 id="evalTitle">Evaluate answer sheet</h1></div><div class="row"><button class="ghost" id="backCopies">← Back</button><button class="primary" id="saveEvaluation">Save evaluation</button></div></div>
+<div class="eval">
+<div class="viewer card" id="pdfViewer"><div class="no-pdf"><div><div style="font-size:40px">📄</div><b>No PDF selected</b><p class="small">Upload a PDF for this student copy.</p></div></div></div>
+<div class="card">
+<div class="row between"><h3 style="margin:0">Question-wise marking</h3><span class="pill" id="evalStatus">Pending</span></div>
+<p class="muted small">Enter marks awarded for each question. Maximum marks are fixed by the question setup.</p>
+<div id="questionMarks"></div>
+<div class="card" style="background:#f8fafc;margin-top:14px"><div class="muted small">TOTAL AWARDED</div><div class="score" id="totalScore">0 / 0</div><div class="muted small" id="progressText">0 questions marked</div></div>
+<div style="margin-top:14px"><label for="overallRemark">Overall examiner remarks</label><textarea id="overallRemark" rows="3" placeholder="Optional feedback for the student..."></textarea></div>
+</div>
+</div>
+</section>
+</main>
+</div>
+<div id="modalRoot"></div><div id="toastRoot"></div>
+<script>
+const KEY='examinerdesk_v1';
+let data=load(), currentCopy=null;
+function seed(){return {examiners:[{id:id(),name:'Chief Examiner'}],currentExaminer:null,exams:[],copies:[]}}
+function id(){return Math.random().toString(36).slice(2,10)}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||seed()}catch{return seed()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(msg){let el=document.createElement('div');el.className='toast';el.textContent=msg;document.body.append(el);setTimeout(()=>el.remove(),2600)}
+function exam(idv){return data.exams.find(x=>x.id===idv)}
+function copy(idv){return data.copies.find(x=>x.id===idv)}
+function totalMax(e){return e.questions.reduce((a,q)=>a+Number(q.max||0),0)}
+function totalGot(c){return Object.values(c.marks||{}).reduce((a,v)=>a+Number(v||0),0)}
+function showPage(name){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));document.getElementById(name+'Page').classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));}
+function modal(title,body,onSave,label='Save'){document.getElementById('modalRoot').innerHTML=`<div class="modalback"><div class="modal"><h2>${title}</h2>${body}<div class="actions"><button class="ghost" id="cancelModal">Cancel</button><button class="primary" id="confirmModal">${label}</button></div></div></div>`;document.getElementById('cancelModal').onclick=closeModal;document.getElementById('confirmModal').onclick=()=>{if(onSave()!==false)closeModal()};}
+function closeModal(){document.getElementById('modalRoot').innerHTML=''}
+function field(idv,label,placeholder='',type='text'){return `<div><label for="${idv}">${label}</label><input id="${idv}" type="${type}" placeholder="${placeholder}"></div>`}
+function examForm(){modal('Create examination',`<div class="stack">${field('examName','Examination name','e.g. CA Intermediate Mock Test')}${field('examSubject','Subject','e.g. Advanced Accounting')}${field('examDate','Date','','date')}<div><label>Questions and maximum marks</label><div id="qFields"><div class="formgrid qform">${field('q1','Question 1','e.g. Q1')}${field('m1','Maximum marks','10','number')}</div></div><button type="button" class="secondary" id="addQ" style="margin-top:8px">+ Add question</button></div></div>`,()=>{let namev=document.getElementById('examName').value.trim(),sub=document.getElementById('examSubject').value.trim();if(!namev||!sub){toast('Enter examination and subject');return false}let qs=[...document.querySelectorAll('.qform')].map((r,i)=>({id:id(),name:r.querySelector('[data-qname]')?.value||r.querySelector('input')?.value||`Question ${i+1}`,max:Number(r.querySelector('[data-max]')?.value||r.querySelectorAll('input')[1]?.value||0)}));if(qs.some(q=>q.max<=0)){toast('Each question needs maximum marks above zero');return false}data.exams.push({id:id(),name:namev,subject:sub,date:document.getElementById('examDate').value,questions:qs,created:Date.now()});save();toast('Examination created');return true;});let n=1;document.getElementById('addQ').onclick=()=>{n++;let d=document.createElement('div');d.className='formgrid qform';d.innerHTML=`<div><label>Question ${n}</label><input data-qname placeholder="Q${n}"></div><div><label>Maximum marks</label><input data-max type="number" min="0.5" step="0.5" value="10"></div>`;document.getElementById('qFields').append(d)};let first=document.querySelector('.qform');first.querySelector('input').setAttribute('data-qname','');first.querySelectorAll('input')[1].setAttribute('data-max','');}
+function copyForm(){if(!data.exams.length){toast('Create an examination first');return}modal('Add student answer copy',`<div class="stack">${`<div><label>Examination</label><select id="copyExam">${data.exams.map(e=>`<option value="${e.id}">${esc(e.name)} — ${esc(e.subject)}</option>`).join('')}</select></div>`}${field('studentName','Student name','Full name')}${field('studentRoll','Roll / registration number','Optional')}<div><label for="pdfFile">Answer sheet PDF</label><input id="pdfFile" type="file" accept="application/pdf"><div class="small muted">PDF file. For this prototype, files are stored in this browser and should be kept reasonably small.</div></div></div>`,()=>{let nm=document.getElementById('studentName').value.trim(),f=document.getElementById('pdfFile').files[0];if(!nm||!f){toast('Enter student name and choose a PDF');return false}if(f.type!=='application/pdf'){toast('Please select a PDF file');return false}if(f.size>12*1024*1024){toast('PDF is larger than 12 MB. Use a smaller PDF for this prototype.');return false}let reader=new FileReader();reader.onload=()=>{data.copies.push({id:id(),examId:document.getElementById('copyExam').value,student:nm,roll:document.getElementById('studentRoll').value.trim(),fileName:f.name,pdf:reader.result,marks:{},remark:'',status:'Pending',updated:Date.now()});save();toast('Student copy uploaded')};reader.readAsDataURL(f);return true;});}
+function examinerForm(){modal('Add examiner',`${field('examinerName','Examiner name','Full name')}`,()=>{let n=document.getElementById('examinerName').value.trim();if(!n)return false;let x={id:id(),name:n};data.examiners.push(x);data.currentExaminer=x.id;save();toast('Examiner profile added');return true})}
+function openEvaluation(cid){currentCopy=cid;let c=copy(cid),e=exam(c.examId);if(!c||!e)return;showPage('evaluation');document.getElementById('evalTitle').textContent=c.student;document.getElementById('evalSub').textContent=`${e.name} · ${e.subject}${c.roll?' · Roll: '+c.roll:''}`;document.getElementById('pdfViewer').innerHTML=c.pdf?`<iframe title="Student answer sheet" src="${c.pdf}"></iframe>`:`<div class="no-pdf">No PDF attached</div>`;document.getElementById('overallRemark').value=c.remark||'';renderQuestionMarks();document.getElementById('saveEvaluation').onclick=saveEvaluation;}
+function renderQuestionMarks(){let c=copy(currentCopy),e=exam(c.examId);document.getElementById('questionMarks').innerHTML=e.questions.map((q,i)=>`<div class="qitem"><div class="row between"><b>${esc(q.name||'Question '+(i+1))}</b><span class="small muted">Max: ${q.max}</span></div><div class="markrow" style="margin-top:9px"><div><label class="small">Marks awarded</label><input type="number" min="0" max="${q.max}" step="0.5" data-mark="${q.id}" value="${c.marks[q.id]??''}" placeholder="0 to ${q.max}"></div><div class="small muted" style="padding-bottom:10px">out of ${q.max}</div></div></div>`).join('');document.querySelectorAll('[data-mark]').forEach(inp=>inp.addEventListener('input',updateScore));updateScore();}
+function updateScore(){let c=copy(currentCopy),e=exam(c.examId),sum=0,count=0;document.querySelectorAll('[data-mark]').forEach(inp=>{let v=inp.value===''?null:Number(inp.value),q=e.questions.find(x=>x.id===inp.dataset.mark);if(v!==null){if(v<0||v>q.max){inp.setCustomValidity(`Enter between 0 and ${q.max}`);inp.reportValidity()}else{inp.setCustomValidity('');sum+=v;count++}}});document.getElementById('totalScore').textContent=`${sum} / ${totalMax(e)}`;document.getElementById('progressText').textContent=`${count} of ${e.questions.length} questions marked`;}
+function saveEvaluation(){let c=copy(currentCopy),e=exam(c.examId),marks={};for(let inp of document.querySelectorAll('[data-mark]')){if(inp.value==='')continue;let v=Number(inp.value),q=e.questions.find(x=>x.id===inp.dataset.mark);if(v<0||v>q.max){toast(`Invalid marks for ${q.name}`);return}}document.querySelectorAll('[data-mark]').forEach(inp=>{if(inp.value!=='')marks[inp.dataset.mark]=Number(inp.value)});c.marks=marks;c.remark=document.getElementById('overallRemark').value;c.status=e.questions.every(q=>marks[q.id]!==undefined)?'Completed':'In progress';c.updated=Date.now();save();toast('Evaluation saved');}
+function render(){let ex=data.examiners||[];if(!data.currentExaminer&&ex.length)data.currentExaminer=ex[0].id;let sel=document.getElementById('examinerSelect');if(sel){sel.innerHTML=ex.map(x=>`<option value="${x.id}" ${x.id===data.currentExaminer?'selected':''}>${esc(x.name)}</option>`).join('');sel.onchange=()=>{data.currentExaminer=sel.value;localStorage.setItem(KEY,JSON.stringify(data));}}
+document.getElementById('statExams').textContent=data.exams.length;document.getElementById('statCopies').textContent=data.copies.length;document.getElementById('statDone').textContent=data.copies.filter(c=>c.status==='Completed').length;
+let recent=data.exams.slice(-4).reverse();document.getElementById('recentExams').innerHTML=recent.length?`<table class="table"><thead><tr><th>Examination</th><th>Subject</th><th>Copies</th></tr></thead><tbody>${recent.map(e=>`<tr><td>${esc(e.name)}</td><td>${esc(e.subject)}</td><td>${data.copies.filter(c=>c.examId===e.id).length}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No examinations yet. Create one to begin.</div>';
+document.getElementById('examList').innerHTML=data.exams.length?`<table class="table"><thead><tr><th>Examination</th><th>Subject</th><th>Questions</th><th>Maximum marks</th><th>Copies</th><th></th></tr></thead><tbody>${data.exams.map(e=>`<tr><td><b>${esc(e.name)}</b></td><td>${esc(e.subject)}</td><td>${e.questions.length}</td><td>${totalMax(e)}</td><td>${data.copies.filter(c=>c.examId===e.id).length}</td><td><button class="secondary" onclick="showCopiesFor('${e.id}')">View copies</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No examinations created.</div>';
+document.getElementById('copyList').innerHTML=data.copies.length?`<table class="table"><thead><tr><th>Student</th><th>Examination</th><th>File</th><th>Status</th><th>Marks</th><th></th></tr></thead><tbody>${data.copies.map(c=>{let e=exam(c.examId);return `<tr><td><b>${esc(c.student)}</b><div class="small muted">${esc(c.roll||'')}</div></td><td>${esc(e?.name||'')}</td><td>${esc(c.fileName)}</td><td><span class="pill">${c.status}</span></td><td>${totalGot(c)} / ${e?totalMax(e):0}</td><td><button class="primary" onclick="openEvaluation('${c.id}')">Check copy</button></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">No student copies uploaded yet.</div>';
+document.getElementById('reportList').innerHTML=data.copies.length?`<table class="table"><thead><tr><th>Student</th><th>Examination</th><th>Marks obtained</th><th>Maximum</th><th>Status</th></tr></thead><tbody>${data.copies.map(c=>{let e=exam(c.examId);return `<tr><td>${esc(c.student)}</td><td>${esc(e?.name||'')}</td><td>${totalGot(c)}</td><td>${e?totalMax(e):0}</td><td>${c.status}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Results will appear after you upload answer copies.</div>';}
+function showCopiesFor(eid){showPage('students');document.getElementById('copyList').innerHTML=data.copies.filter(c=>c.examId===eid).map(c=>`<div class="qitem row between"><div><b>${esc(c.student)}</b><div class="small muted">${esc(c.fileName)} · ${c.status}</div></div><button class="primary" onclick="openEvaluation('${c.id}')">Check copy</button></div>`).join('')||'<div class="empty">No copies for this examination.</div>'}
+document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>showPage(b.dataset.goto));
+['newExamBtn','newExamBtn2','quickExam'].forEach(x=>document.getElementById(x).onclick=examForm);
+document.getElementById('newCopyBtn').onclick=copyForm;document.getElementById('addExaminerBtn').onclick=examinerForm;
+document.getElementById('backCopies').onclick=()=>showPage('students');
+document.getElementById('exportCsv').onclick=()=>{let rows=[['Student','Roll','Examination','Subject','Marks','Maximum','Status']];data.copies.forEach(c=>{let e=exam(c.examId);rows.push([c.student,c.roll||'',e?.name||'',e?.subject||'',totalGot(c),e?totalMax(e):0,c.status])});let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='ExaminerDesk-results.csv';a.click();URL.revokeObjectURL(a.href)};
+render();
+</script>
+</body></html>
